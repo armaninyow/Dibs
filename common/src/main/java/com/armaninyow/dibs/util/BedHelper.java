@@ -1,6 +1,5 @@
 package com.armaninyow.dibs.util;
 
-import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,10 +32,8 @@ public class BedHelper {
 	public static BlockPos findHeadPos(LevelReader world, BlockPos placedAt) {
 		BlockState state = world.getBlockState(placedAt);
 		if (isBedHead(state)) return placedAt;
-		for (Direction dir : Direction.Plane.HORIZONTAL) {
-			BlockPos neighbor = placedAt.relative(dir);
-			BlockState neighborState = world.getBlockState(neighbor);
-			if (isBedHead(neighborState)) return neighbor;
+		if (state.getBlock() instanceof BedBlock) {
+			return placedAt.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING));
 		}
 		return placedAt;
 	}

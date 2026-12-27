@@ -2,6 +2,8 @@ package com.armaninyow.dibs.mixin;
 
 import com.armaninyow.dibs.data.VillagerBindingData;
 import com.armaninyow.dibs.network.NetworkHandler;
+import com.armaninyow.dibs.util.BedHelper;
+import com.armaninyow.dibs.util.PoiClaimHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -38,8 +40,8 @@ public class VillagerBedMixin {
 			BlockPos homePos = homeOpt.get().pos();
 			UUID bedOwner = data.getBedVillager(homePos);
 			if (bedOwner != null && !bedOwner.equals(myUuid)) {
+				villager.releasePoi(MemoryModuleType.HOME);
 				villager.getBrain().eraseMemory(MemoryModuleType.HOME);
-				world.getPoiManager().release(homePos);
 				NetworkHandler.sendWrongClaimant(world, myUuid, true);
 				return;
 			}
@@ -51,7 +53,6 @@ public class VillagerBedMixin {
 			UUID bedOwner = data.getBedVillager(bedPos);
 			if (bedOwner != null && !bedOwner.equals(myUuid)) {
 				villager.getBrain().eraseMemory(MemoryModuleType.NEAREST_BED);
-				world.getPoiManager().release(bedPos);
 				NetworkHandler.sendWrongClaimant(world, myUuid, true);
 				return;
 			}
@@ -59,12 +60,19 @@ public class VillagerBedMixin {
 
 		if (++dibs_bedTickCounter % 20 != 0) return;
 
-		if (homeOpt.isEmpty()) {
-			BlockPos boundBed = data.getBedForVillager(myUuid);
-			if (boundBed != null && world.isLoaded(boundBed)) {
-				GlobalPos globalPos = GlobalPos.of(world.dimension(), boundBed);
-				villager.getBrain().setMemory(MemoryModuleType.HOME, globalPos);
-			}
+		BlockPos boundBed = data.getBedForVillager(myUuid);
+		if (boundBed == null || !world.isLoaded(boundBed)) return;
+
+		if (!BedHelper.isBedBlock(world.getBlockState(boundBed).getBlock())) {
+			data.unbindBed(myUuid);
+			return;
 		}
+
+		GlobalPos boundHome = GlobalPos.of(world.dimension(), boundBed);
+		if (homeOpt.isEmpty() || !homeOpt.get().equals(boundHome)) {
+			villager.releasePoi(MemoryModuleType.HOME);
+			villager.getBrain().setMemory(MemoryModuleType.HOME, boundHome);
+		}
+		PoiClaimHelper.claim(world, boundBed);
 	}
 }

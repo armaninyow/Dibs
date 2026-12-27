@@ -4,6 +4,7 @@ import com.armaninyow.dibs.Dibs;
 import com.armaninyow.dibs.data.VillagerBindingData;
 import com.armaninyow.dibs.util.BedHelper;
 import com.armaninyow.dibs.util.ItemNbtHelper;
+import com.armaninyow.dibs.util.PoiClaimHelper;
 import com.armaninyow.dibs.util.WorkstationHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -72,7 +73,9 @@ public class BlockItemMixin {
 			Villager villager = (Villager) serverLevel.getEntity(uuid);
 			if (villager != null) {
 				GlobalPos globalPos = GlobalPos.of(serverLevel.dimension(), headPos);
+				villager.releasePoi(MemoryModuleType.HOME);
 				villager.getBrain().setMemory(MemoryModuleType.HOME, globalPos);
+				PoiClaimHelper.claim(serverLevel, headPos);
 				Dibs.LOGGER.info("Set HOME memory for villager {}", uuid);
 			}
 		} else {
@@ -82,7 +85,11 @@ public class BlockItemMixin {
 			Villager villager = (Villager) serverLevel.getEntity(uuid);
 			if (villager != null) {
 				GlobalPos globalPos = GlobalPos.of(serverLevel.dimension(), pos);
+				villager.releasePoi(MemoryModuleType.JOB_SITE);
 				villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, globalPos);
+				boolean employed = villager.getVillagerData().profession().unwrapKey()
+						.map(k -> !k.identifier().getPath().equals("none")).orElse(false);
+				if (employed) PoiClaimHelper.claim(serverLevel, pos);
 				Dibs.LOGGER.info("Set job site memory for villager {}", uuid);
 			}
 		}

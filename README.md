@@ -19,6 +19,13 @@ If you encounter bugs or wish to contribute:
 <details>
   <summary></summary>
    
+### 4.2.1—26.x
+* Fixed villagers breeding when every bed was already bound and occupied
+* Fixed beds placed side by side sometimes binding to the wrong bed
+* Fixed employed villagers not properly claiming their bound job sites
+* Removed bindings for destroyed beds once their owners were loaded
+* Prevented villagers from releasing bed claims they didn't hold
+* Added checks to avoid errors when releasing job sites that no longer existed
 ### 4.2.0—26.x
 * Added support for Minecraft 26.3
 * Updated Fabric Loader to 0.19.5 (required for 26.3)

@@ -2,6 +2,7 @@ package com.armaninyow.dibs.mixin;
 
 import com.armaninyow.dibs.data.VillagerBindingData;
 import com.armaninyow.dibs.network.NetworkHandler;
+import com.armaninyow.dibs.util.PoiClaimHelper;
 import com.armaninyow.dibs.util.VillagerPoiContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -49,7 +50,7 @@ public class VillagerJobSiteMixin {
 			ci.cancel();
 			villager.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
 			villager.getBrain().eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
-			world.getPoiManager().release(jobSitePos);
+			if (world.getPoiManager().exists(jobSitePos, type -> true)) world.getPoiManager().release(jobSitePos);
 		}
 	}
 
@@ -74,7 +75,7 @@ public class VillagerJobSiteMixin {
 			if (blockOwner != null && !blockOwner.equals(myUuid)) {
 				villager.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
 				villager.getBrain().eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
-				world.getPoiManager().release(jobSitePos);
+				if (world.getPoiManager().exists(jobSitePos, type -> true)) world.getPoiManager().release(jobSitePos);
 				NetworkHandler.sendWrongClaimant(world, myUuid, true);
 				return;
 			}
@@ -88,7 +89,7 @@ public class VillagerJobSiteMixin {
 			UUID blockOwner = data.getVillagerForBlock(potentialPos);
 			if (blockOwner != null && !blockOwner.equals(myUuid)) {
 				villager.getBrain().eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
-				world.getPoiManager().release(potentialPos);
+				if (world.getPoiManager().exists(potentialPos, type -> true)) world.getPoiManager().release(potentialPos);
 				NetworkHandler.sendWrongClaimant(world, myUuid, true);
 				return;
 			}
@@ -100,6 +101,15 @@ public class VillagerJobSiteMixin {
 				villager.getBrain().setMemory(MemoryModuleType.JOB_SITE,
 						GlobalPos.of(world.dimension(), boundPos));
 			}
+		}
+
+		BlockPos ownPos = data.getBlockForVillager(myUuid);
+		boolean employed = villager.getVillagerData().profession().unwrapKey()
+				.map(k -> !k.identifier().getPath().equals("none")).orElse(false);
+		if (employed && ownPos != null && world.isLoaded(ownPos)
+				&& villager.getBrain().getMemory(MemoryModuleType.JOB_SITE)
+						.map(g -> g.pos().equals(ownPos)).orElse(false)) {
+			PoiClaimHelper.claim(world, ownPos);
 		}
 	}
 

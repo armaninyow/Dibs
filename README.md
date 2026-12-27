@@ -19,6 +19,13 @@ If you encounter bugs or wish to contribute:
 <details>
   <summary></summary>
    
+### 4.2.1—1.21.x
+* Fixed villagers breeding when every bed was already bound and occupied
+* Fixed beds placed side by side sometimes binding to the wrong bed
+* Fixed employed villagers not properly claiming their bound job sites
+* Removed bindings for destroyed beds once their owners were loaded
+* Prevented villagers from releasing bed claims they didn't hold
+* Added checks to avoid errors when releasing job sites that no longer existed
 ### 3.1.1—1.21.x
 * Fixed a crash that occurred when ticking villagers on 1.21.10
 ### 3.1.0—1.21.x

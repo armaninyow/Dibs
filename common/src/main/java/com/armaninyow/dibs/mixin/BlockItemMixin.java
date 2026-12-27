@@ -4,6 +4,7 @@ import com.armaninyow.dibs.Dibs;
 import com.armaninyow.dibs.data.VillagerBindingData;
 import com.armaninyow.dibs.util.BedHelper;
 import com.armaninyow.dibs.util.ItemNbtHelper;
+import com.armaninyow.dibs.util.PoiClaimHelper;
 import com.armaninyow.dibs.util.WorkstationHelper;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -74,33 +75,28 @@ public class BlockItemMixin {
 		}
 
 		if (isBed) {
-			// Find the HEAD (pillow) position of the newly placed bed
 			BlockPos headPos = BedHelper.findHeadPos(serverWorld, pos);
 
-			// Register the bed binding
 			data.bindVillagerToBed(uuid, headPos);
 			Dibs.LOGGER.info("Bound bed (head) at {} to villager {}", headPos, uuid);
 
-			// Find the bound villager and force its HOME brain memory
 			VillagerEntity villager = (VillagerEntity) serverWorld.getEntity(uuid);
 			if (villager != null) {
 				GlobalPos globalPos = GlobalPos.create(serverWorld.getRegistryKey(), headPos);
+				villager.releaseTicketFor(MemoryModuleType.HOME);
 				villager.getBrain().remember(MemoryModuleType.HOME, globalPos);
+				PoiClaimHelper.claim(serverWorld, headPos);
 				Dibs.LOGGER.info("Set HOME memory for villager {}", uuid);
 			}
 		} else {
-			// Register the workstation binding
 			data.bindVillagerToBlock(uuid, pos);
 			Dibs.LOGGER.info("Bound block at {} to villager {}", pos, uuid);
 
-			// Find the bound villager and force its job site brain memory
 			VillagerEntity villager = (VillagerEntity) serverWorld.getEntity(uuid);
 			if (villager != null) {
 				GlobalPos globalPos = GlobalPos.create(serverWorld.getRegistryKey(), pos);
-				villager.getBrain().remember(
-						MemoryModuleType.JOB_SITE,
-						globalPos
-				);
+				villager.releaseTicketFor(MemoryModuleType.JOB_SITE);
+				villager.getBrain().remember(MemoryModuleType.JOB_SITE, globalPos);
 				Dibs.LOGGER.info("Set job site memory for villager {}", uuid);
 			}
 		}

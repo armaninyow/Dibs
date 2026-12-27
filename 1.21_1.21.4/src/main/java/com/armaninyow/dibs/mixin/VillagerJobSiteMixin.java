@@ -2,6 +2,7 @@ package com.armaninyow.dibs.mixin;
 
 import com.armaninyow.dibs.data.VillagerBindingData;
 import com.armaninyow.dibs.network.NetworkHandler;
+import com.armaninyow.dibs.util.PoiClaimHelper;
 import com.armaninyow.dibs.util.VillagerPoiContext;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -51,7 +52,7 @@ public class VillagerJobSiteMixin {
 			ci.cancel();
 			villager.getBrain().forget(MemoryModuleType.JOB_SITE);
 			villager.getBrain().forget(MemoryModuleType.POTENTIAL_JOB_SITE);
-			world.getPointOfInterestStorage().releaseTicket(jobSitePos);
+			if (world.getPointOfInterestStorage().test(jobSitePos, type -> true)) world.getPointOfInterestStorage().releaseTicket(jobSitePos);
 		}
 	}
 
@@ -77,7 +78,7 @@ public class VillagerJobSiteMixin {
 			if (blockOwner != null && !blockOwner.equals(myUuid)) {
 				villager.getBrain().forget(MemoryModuleType.JOB_SITE);
 				villager.getBrain().forget(MemoryModuleType.POTENTIAL_JOB_SITE);
-				world.getPointOfInterestStorage().releaseTicket(jobSitePos);
+				if (world.getPointOfInterestStorage().test(jobSitePos, type -> true)) world.getPointOfInterestStorage().releaseTicket(jobSitePos);
 				NetworkHandler.sendWrongClaimant(world, myUuid, true);
 				return;
 			}
@@ -85,14 +86,13 @@ public class VillagerJobSiteMixin {
 
 		if (world.getTime() % 20 != 0) return;
 
-		// Throttled: evict wrong claimant walking TOWARD a bound workstation
 		Optional<GlobalPos> potentialOpt = villager.getBrain().getOptionalMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
 		if (potentialOpt.isPresent()) {
 			BlockPos potentialPos = potentialOpt.get().pos();
 			UUID blockOwner = data.getVillagerForBlock(potentialPos);
 			if (blockOwner != null && !blockOwner.equals(myUuid)) {
 				villager.getBrain().forget(MemoryModuleType.POTENTIAL_JOB_SITE);
-				world.getPointOfInterestStorage().releaseTicket(potentialPos);
+				if (world.getPointOfInterestStorage().test(potentialPos, type -> true)) world.getPointOfInterestStorage().releaseTicket(potentialPos);
 				NetworkHandler.sendWrongClaimant(world, myUuid, true);
 				return;
 			}
@@ -104,6 +104,15 @@ public class VillagerJobSiteMixin {
 				villager.getBrain().remember(MemoryModuleType.JOB_SITE,
 						GlobalPos.create(world.getRegistryKey(), boundPos));
 			}
+		}
+
+		BlockPos ownPos = data.getBlockForVillager(myUuid);
+		boolean employed = Registries.VILLAGER_PROFESSION.getId(villager.getVillagerData().getProfession()) != null
+				&& !Registries.VILLAGER_PROFESSION.getId(villager.getVillagerData().getProfession()).getPath().equals("none");
+		if (employed && ownPos != null && world.isChunkLoaded(ownPos)
+				&& villager.getBrain().getOptionalMemory(MemoryModuleType.JOB_SITE)
+						.map(g -> g.pos().equals(ownPos)).orElse(false)) {
+			PoiClaimHelper.claim(world, ownPos);
 		}
 	}
 

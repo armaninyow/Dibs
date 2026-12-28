@@ -10,11 +10,14 @@
 		"ServerWorldStatusMixin",
 		"VillagerBedMixin",
 		"VillagerJobSiteMixin",
-		"VillagerInteractionMixin"
+		"VillagerInteractionMixin",
+		"VillagerEffectsMixin",
+		"ServerLevelEffectsMixin"
 	],
 	"client": [
 		"client.ClientWorldParticleMixin",
-		"client.ParticleManagerMixin"
+		"client.ParticleManagerMixin",
+		"client.LevelRendererGlowMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

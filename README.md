@@ -19,6 +19,16 @@ If you encounter bugs or wish to contribute:
 <details>
   <summary></summary>
    
+### 4.3.0—26.x
+* Added support for Minecraft 26.4.x
+* Updated Fabric Loader to 0.20.1 (required for 26.4.x)
+* Replaced the particle trail with a white glow on the bound bed and workstation when pressing V at a villager
+* Changed the binding ritual particles from `happy_villager` to `wax_off` so they won't be mistaken for vanilla villager behavior
+* Added `witch` particles on villagers whose bed or workstation was broken
+* Added `soul` particles on the bed and workstation of a villager that died
+* Added duration settings for the broken block and villager death particles
+* Fixed dead villagers keeping their beds and workstations reserved
+* Removed bindings for workstations destroyed by something other than a player
 ### 4.2.1—26.x
 * Fixed villagers breeding when every bed was already bound and occupied
 * Fixed beds placed side by side sometimes binding to the wrong bed

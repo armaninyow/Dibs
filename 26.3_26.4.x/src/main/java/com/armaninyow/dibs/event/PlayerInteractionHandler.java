@@ -1,12 +1,11 @@
 package com.armaninyow.dibs.event;
 
 import com.armaninyow.dibs.Dibs;
-import com.armaninyow.dibs.config.DibsConfig;
 import com.armaninyow.dibs.data.VillagerBindingData;
 import com.armaninyow.dibs.util.BedHelper;
 import com.armaninyow.dibs.util.ItemNbtHelper;
+import com.armaninyow.dibs.util.ParticleEffects;
 import com.armaninyow.dibs.util.WorkstationHelper;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -73,24 +72,8 @@ public class PlayerInteractionHandler {
 		if (isBed) data.unbindBed(villager.getUUID());
 		else data.unbindVillager(villager.getUUID());
 
-		int durationTicks = DibsConfig.INSTANCE.particleDurationSeconds * 20;
-		spawnHappyParticles(serverLevel, villager, durationTicks);
+		ParticleEffects.bindingRitual(serverLevel, villager);
 		serverLevel.playSound(null, villager.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		Dibs.LOGGER.info("Bound villager {} to {} item", villager.getUUID(), isBed ? "bed" : "workstation");
-	}
-
-	private static void spawnHappyParticles(ServerLevel world, Villager villager, int durationTicks) {
-		for (int i = 0; i < durationTicks; i += 4) {
-			final long delayMs = i * 50L;
-			new java.util.Timer(true).schedule(new java.util.TimerTask() {
-				@Override public void run() {
-					if (villager.isAlive() && !villager.isRemoved()) {
-						world.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-								villager.getX(), villager.getY() + 1.0, villager.getZ(),
-								5, 0.5, 0.5, 0.5, 0.0);
-					}
-				}
-			}, delayMs);
-		}
 	}
 }
